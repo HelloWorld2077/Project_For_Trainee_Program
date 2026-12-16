@@ -1,57 +1,56 @@
-An explanation after the Trainee challenge deadline, It was my first doing anything like this so I'm actually glad to have participated.
+# Node.js Technical Challenge — Encounter Alert System
 
-The code is basically a program which gathers info from an endpoint, then we organize that data using our database.
+## Project Overview
 
-We basically each step, record the step into the database, check if the information belongs to someone already in the files and if not then proceed to create an entry.
+This project was developed as part of a technical challenge for a recruitment process at a security company. The goal was to process geolocation data and identify encounters between monitored individuals, generating alerts based on predefined conditions.
 
-Then we verify a few things from the subject based on the info give(such as, should this person be on the Active Restraining Order(ARO) file, should we sign this person as
-a potential aggressor due to gang related activities and so on).
+The challenge involved working with location records, individual relationships, and distance calculations to identify and classify different types of encounters.
 
-Then we actually create the entry within the database a verify if that person has any relation to someone with in the ARO file, if yes we mark that either as the offender or the protected one
-and create an entry to represent this relation on the DB on another table.
+**Technologies:** Node.js, JavaScript, SQLite.
 
-We then proceed to check the last 5 or in the current version of the code, the last 20 entries for any subjects that within 20 meters from each in order to crate an alert.
+## Challenge Context
 
-If we find that is the case, then we register the encounter for future reference and send the alert, restarting the process in a new line.
+The proposed system was designed to identify encounters involving monitored individuals, including:
 
-You'll see that we're basically putting most of this logic within a async function, this is for simplicity. You can also see that I've organized most functions in different files.
+- **Generic encounters:** interactions between monitored individuals.
+- **Gang-related encounters:** interactions between individuals associated with the same gang.
+- **Protective measure violations:** encounters involving an aggressor and their respective protected individual.
 
-For example:
+The challenge required processing location data, maintaining information about monitored individuals and their relationships, and detecting encounters based on their geographical positions.
 
-you'll find the required equation to calculate the distance between two subjects in the equation file, functions to handle server queries in the server command file, even the
-main method which enables all those checks is located on the endpoint gathering file alluding to its function.
+## Implementation
 
-This creates a more organized code base, which is much better to work with.
+The current implementation is organized around a data-processing workflow that retrieves location records from an endpoint, processes the information, and stores relevant data in an SQLite database.
 
-We use the Haverside equation to calculate the point between both subjects based on their coordinates, which we gather from the endpoint and register on the database.
+Some of the main aspects implemented include:
 
-Based on that equation we confirm that an encounter is happening and then we define the type of encounter based on the subjects entry.
+- **Data processing and parsing:** retrieving location records and parsing semicolon-separated input into individual fields. A particular challenge involved handling quoted fields containing additional information, which required specific parsing logic to separate the records correctly.
+- **Data persistence and relationships:** storing monitored individuals, their information, and relevant relationships in an SQLite database. The implementation also checks existing records to avoid unnecessarily creating duplicate entries.
+- **Encounter detection:** using the Haversine formula to calculate geographical distances between individuals' positions and identify potential encounters based on the configured distance threshold.
+- **Encounter classification:** determining the type of encounter based on the individuals involved and their registered relationships.
+- **Encounter tracking:** keeping track of detected encounters to avoid registering the same encounter repeatedly and to support the generation of the corresponding output.
 
-Two gang members? Gang meeting
+## Project Structure
 
-An aggressor breaking an ARO? Violation of RO.
+The code is divided into separate JavaScript files, each handling a specific responsibility:
 
-Anything else? generic encounter.
+| File | Responsibility |
+|---|---|
+| `index.js` | Application entry point. |
+| `endpoint_gathering.js` | Main data-processing workflow, including retrieving and parsing location records. |
+| `equation.js` | Geographical distance calculations using the Haversine formula. |
+| `server_commands.js` | Functions responsible for server-related queries. |
+| `general_tools.js` | Utility functions for working with protective measure records, encounter tracking, and output generation. |
+| `DB/` | Directory containing database-related files. |
 
-The concept is quite simple, it sure is something interesting to implement. you'll see that the first method within the endpoint gathering is the parseSemicolumn, we use that to
-Organize the .txt input we've received into variables by breaking each section into columns using the semi columns as a reference.
+This separation helps organize the implementation and keeps different responsibilities within their respective files.
 
-I had a bit of trouble when using it since we have a case where there will be an additional element, which would be the aggressorID(id from the ARO registered aggressor) which is within
-quotation mark and doesn't have the semicolumn, that caused a bit of trouble to figure out.
+## Project Status
 
-We basically check that but before we proceed, we check the last semi column then the first quotation mark after that and the last one - the content within that quotation mark is the
-aggressor id - then we consider everything outside of that to be from the next line.
+This repository contains the implementation as it stood at the end of the technical challenge. Although several of the proposed components were developed, the solution remained incomplete.
 
-we kind go character by character to check these, through that we can divide each segment into a variable that we can use later in the code.
+One of the main limitations was in the database retrieval strategy. The implementation queried only the five most recent location records, rather than accounting for the number of monitored individuals and the available records. This could result in relevant positions being excluded from the encounter detection process.
 
-We also have some loops at the end of the endpoint gathering logic worth discussing, we basically run through the last steps taken in the DB and check if there was an encounter.
-If there was we register, if not we proceed.
+A possible improvement would be to process location records in batches, using the number of monitored individuals and the available records to determine which positions should be compared. This would allow the application to process larger datasets without relying on an arbitrary fixed record limit.
 
-We register the encounter in a variable to check later, so we don't register again an encounter and proceed to find new encounters.
-
-There are some functions specific to work with the ARO list, the encounter registry and one we use to output the results which you'll find on the general_tools file.
-
-Ironically the index is the least used file here, it's our main method for sure starting the routing for our app but we don't run anything directly there that is worth
-to mention.
-
-
+This project was my first hands-on experience with Node.js and an opportunity to apply programming concepts to a practical problem involving geolocation data, database relationships, and encounter detection.
